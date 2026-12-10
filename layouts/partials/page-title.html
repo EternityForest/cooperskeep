@@ -1,0 +1,26 @@
+{{/*
+  Resolved display title for a page. First match wins:
+    1. front-matter `title`
+    2. first `# H1` in the rendered body (anywhere in the file)
+    3. humanized filename ("my-deep_post.md" -> "My deep post")
+  Pages built from _index.md (sections) fall back to the folder name.
+  Usage: {{ partial "page-title.html" . }}
+*/}}
+{{- $title := .Params.title -}}
+{{- if not $title -}}
+  {{- $heading := "" -}}
+  {{- $m := findRE "<h1[^>]*>.*?</h1>" .Content -}}
+  {{- range $m -}}
+    {{- if not $heading }}{{ $heading = replaceRE "<[^>]*>" "" . }}{{ end -}}
+  {{- end -}}
+  {{- if $heading -}}
+    {{- $title = $heading -}}
+  {{- else if .File -}}
+    {{- $base := .File.BaseFileName -}}
+    {{- if eq $base "_index" }}{{ $base = path.Base .File.Dir }}{{ end -}}
+    {{- $title = humanize $base -}}
+  {{- else -}}
+    {{- $title = .Title -}}
+  {{- end -}}
+{{- end -}}
+{{- return $title -}}

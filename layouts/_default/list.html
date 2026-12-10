@@ -1,0 +1,64 @@
+{{/*
+  Blog list used for: Home, /posts/, every folder-category section
+  (e.g. /posts/guides/), /tags/ term pages are paginated post lists too.
+  Collection is always ALL posts (recursive), newest first, then filtered:
+    home            -> all posts
+    section /posts/ -> all posts
+    section /posts/guides/ (+ deeper) -> posts whose folder is at/under it
+    term (tags)     -> .Pages (posts carrying that tag)
+  Newest first = .Date desc, where .Date already fell back
+  front-matter -> :git -> :fileModTime (see hugo.toml [frontmatter]).
+*/}}
+{{- define "main" -}}
+  {{- $all := where .Site.RegularPages "Section" "posts" -}}
+  {{- $coll := $all -}}
+  {{- $heading := "" -}}
+  {{- $blurb := .Content -}}
+
+  {{- if eq .Kind "term" -}}
+    {{- $coll = .Pages -}}
+    {{- $heading = printf "Posts tagged “%s”" .Title -}}
+  {{- else if eq .Kind "section" -}}
+    {{- if hasPrefix .Path "/posts/" -}}
+      {{- $pre := printf "posts/%s/" (strings.TrimPrefix "/posts/" .Path) -}}
+      {{- $tmp := slice -}}
+      {{- range $all -}}
+        {{- if hasPrefix .File.Dir $pre }}{{ $tmp = $tmp | append . }}{{ end -}}
+      {{- end -}}
+      {{- $coll = $tmp -}}
+      {{- $heading = partial "page-title.html" . -}}
+    {{- else if eq .Path "/posts" -}}
+      {{- $heading = partial "page-title.html" . -}}
+    {{- else if eq .Path "/top" -}}
+      {{- /* /top/ itself lists top pages (also linked individually in the toolbar) */ -}}
+      {{- $coll = where .Site.RegularPages "Section" "top" -}}
+      {{- $heading = partial "page-title.html" . -}}
+    {{- end -}}
+  {{- else if .IsHome -}}
+    {{- $heading = .Site.Title -}}
+  {{- end -}}
+
+  {{- $coll = sort $coll "Date" "desc" -}}
+  {{- $pager := .Paginate $coll -}}
+
+  {{- with $heading }}<h1>{{ . }}</h1>{{ end -}}
+  {{- /* Section intro from _index.md content; skip when it starts with the same H1 (avoids a duplicate heading under the list title). */ -}}
+  {{- $blurbHTML := printf "%s" $blurb -}}
+  {{- if $blurbHTML -}}
+    {{- $firstH1 := "" -}}
+    {{- range findRE "<h1[^>]*>.*?</h1>" $blurbHTML -}}
+      {{- if not $firstH1 }}{{ $firstH1 = replaceRE "<[^>]*>" "" . }}{{ end -}}
+    {{- end -}}
+    {{- if ne $firstH1 $heading }}{{ $blurbHTML | safeHTML }}{{ end -}}
+  {{- end -}}
+  <div class="flex-col gaps">
+    {{- if $pager.Pages -}}
+      {{- range $pager.Pages }}
+      {{ partial "post-card.html" . }}
+      {{- end -}}
+      {{ partial "pagination.html" $pager }}
+    {{- else -}}
+      <p>No posts yet. Add Markdown files under <code>content/posts/</code> — front matter is optional.</p>
+    {{- end -}}
+  </div>
+{{- end -}}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.LanguageCode | default "en" }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ block "title" . }}{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ partial "page-title.html" . }} · {{ .Site.Title }}{{ end }}{{ end }}</title>
+  {{- with .Description }}
+  <meta name="description" content="{{ . }}">
+  {{- end }}
+  {{/* Barrel.css from npm, mounted to static/css/ in hugo.toml. Theme after core. */}}
+  <link rel="stylesheet" href="{{ "css/barrel.min.css" | relURL }}">
+  <link rel="stylesheet" href="{{ printf "css/themes/%s" (.Site.Params.barrelTheme | default "basic.min.css") | relURL }}">
+  {{- $page := . -}}
+  {{- with .OutputFormats.Get "rss" }}
+  <link rel="alternate" type="application/rss+xml" title="{{ $page.Site.Title }}" href="{{ .RelPermalink }}">
+  {{- end }}
+</head>
+<body>
+  {{ partial "header.html" . }}
+
+  {{/* Barrel.css centers <main> (~45em); this is the single content column. */}}
+  <main style="margin-top: var(--gap);">
+    {{ block "main" . }}{{ end }}
+  </main>
+
+  <!-- <footer class="align-center padding">
+    <p><small>{{ .Site.Title }} · Built with <a href="https://gohugo.io/">Hugo</a> + <a href="https://www.npmjs.com/package/barrel.css">Barrel.css</a></small></p>
+  </footer> -->
+</body>
+</html>

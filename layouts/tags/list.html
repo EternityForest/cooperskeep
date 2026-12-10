@@ -1,0 +1,21 @@
+{{/*
+  Taxonomy index (/tags/): alphabetical tag list with counts.
+  Hugo lookup: kind=taxonomy for layout "tags" -> layouts/tags/list.html.
+  Term pages (kind=term) -> layouts/tags/term.html (paginated posts).
+  Hugo 0.123: .Data.Terms yields WeightedPages groupings (.Name/.Count/.Page).
+*/}}
+{{- define "main" -}}
+{{- $heading := partial "page-title.html" . -}}
+<h1>{{ $heading }}</h1>
+{{- with .Content }}{{ . }}{{ end -}}
+{{- $terms := .Data.Terms -}}
+{{- if $terms -}}
+<ul>
+  {{- range $terms }}
+  <li><a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}</a> ({{ .Count }})</li>
+  {{- end }}
+</ul>
+{{- else -}}
+<p>No tags yet. Add an optional <code>tags:</code> list to any post's front matter.</p>
+{{- end -}}
+{{- end -}}

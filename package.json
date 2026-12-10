@@ -1,0 +1,13 @@
+{
+  "name": "barrelblog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BarrelBlog — a Hugo blog template styled with Barrel.css",
+  "scripts": {
+    "serve": "hugo server -D",
+    "build": "hugo --minify"
+  },
+  "dependencies": {
+    "barrel.css": "1.0.1"
+  }
+}

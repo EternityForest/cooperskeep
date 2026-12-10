@@ -1,0 +1,33 @@
+{{/*
+  Barrel.css pagination: <nav> wrapping <ul class="pagination">.
+  Usage: {{ partial "pagination.html" .Paginator }}
+  Renders nothing when there is only one page.
+*/}}
+{{- $pager := . -}}
+{{- if gt $pager.TotalPages 1 -}}
+<nav aria-label="Blog pages">
+  <ul class="pagination">
+    {{- if $pager.HasPrev }}
+    <li><a href="{{ $pager.Prev.URL }}" aria-label="Previous page">« Prev</a></li>
+    {{- else }}
+    <li class="disabled"><span aria-disabled="true">« Prev</span></li>
+    {{- end }}
+
+    {{- range $pager.Pagers }}
+    <li{{ if eq .PageNumber $pager.PageNumber }} aria-current="page"{{ end }}>
+      {{- if eq .PageNumber $pager.PageNumber }}
+      <span>{{ .PageNumber }}</span>
+      {{- else }}
+      <a href="{{ .URL }}">{{ .PageNumber }}</a>
+      {{- end }}
+    </li>
+    {{- end }}
+
+    {{- if $pager.HasNext }}
+    <li><a href="{{ $pager.Next.URL }}" aria-label="Next page">Next »</a></li>
+    {{- else }}
+    <li class="disabled"><span aria-disabled="true">Next »</span></li>
+    {{- end }}
+  </ul>
+</nav>
+{{- end -}}

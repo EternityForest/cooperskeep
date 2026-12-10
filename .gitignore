@@ -1,0 +1,8 @@
+node_modules/
+public/
+resources/
+.hugo_build.lock
+.DS_Store
+/.aider-desk
+.aider-desk/*
+/.aider.input.history

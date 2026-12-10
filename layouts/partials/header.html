@@ -1,0 +1,34 @@
+{{/*
+  Top toolbar: Home | Posts | top/ pages (A-Z) | spacer | categories (A-Z) | Tags
+  Built from resolved titles (front matter -> H1 -> filename), each group
+  sorted alphabetically by label. Uses Barrel.css `.tool-bar` (see README).
+*/}}
+{{- $home := .Site.Home -}}
+<header>
+  <nav class="tool-bar" aria-label="Primary">
+    <a href="{{ $home.RelPermalink }}">{{ with $home.Params.title }}{{ . }}{{ else }}{{ $home.Title }}{{ end }}</a>
+    {{- with .Site.GetPage "posts" }}
+    <a href="{{ .RelPermalink }}">{{ partial "page-title.html" . }}</a>
+    {{- end }}
+
+    {{- /* top/ pages, alphabetical by resolved title */ -}}
+    {{- $tops := slice -}}
+    {{- range where .Site.RegularPages "Section" "top" -}}
+      {{- $tops = $tops | append (dict "label" (partial "page-title.html" .) "url" .RelPermalink) -}}
+    {{- end -}}
+    {{- $tops = sort $tops "label" -}}
+    {{- range $tops }}
+    <a href="{{ .url }}">{{ .label }}</a>
+    {{- end }}
+
+
+    {{- /* folder categories under posts/, alphabetical */ -}}
+    {{- range partial "categories.html" . }}
+    <a href="{{ .url }}">{{ .label }}</a>
+    {{- end }}
+
+    {{- with .Site.GetPage "tags" }}
+    <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+    {{- end }}
+  </nav>
+</header>

@@ -1,0 +1,49 @@
+{{/*
+  One Markdown file -> one page. Title/date/summary all have fallbacks, so the
+  source file may contain nothing but plain GitHub-flavored Markdown.
+*/}}
+{{- define "main" -}}
+{{- $title := partial "page-title.html" . -}}
+{{- $cat := "" -}}
+{{- if eq .Section "posts" }}{{ $cat = partial "post-category.html" . }}{{ end -}}
+{{- /* If the body's first H1 is the resolved title (normal case: title fell back to the heading), drop that copy — the header below prints it once. */ -}}
+{{- $body := .Content -}}
+{{- $h1s := findRE "<h1[^>]*>.*?</h1>" .Content -}}
+{{- if $h1s -}}
+  {{- $first := index $h1s 0 -}}
+  {{- if eq (replaceRE "<[^>]*>" "" $first) $title }}{{ $body = replace $body $first "" }}{{ end -}}
+{{- end -}}
+<article class="window paper">
+  <header>
+    <h1>{{ $title }}</h1>
+    {{- if eq .Section "posts" }}
+    <p>
+      <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "January 2, 2006" }}</time>
+      {{- if and .Site.Params.showLastMod (ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02")) }}
+      · Edited <time datetime="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Lastmod.Format "January 2, 2006" }}</time>
+      {{- end }}
+      {{- if $cat }}
+        {{- $top := index (split $cat "/") 0 -}}
+        {{- $sec := site.GetPage (printf "/posts/%s" $top) -}}
+        · <a href="{{ if $sec }}{{ $sec.RelPermalink }}{{ else }}{{ printf "/posts/%s/" $top }}{{ end }}">{{ if $sec }}{{ partial "page-title.html" $sec }}{{ else }}{{ humanize $top }}{{ end }}</a>
+        {{- if ne $cat $top }}
+          {{- $sub := site.GetPage (printf "/posts/%s" $cat) -}}
+          {{- with $sub }} / <a href="{{ .RelPermalink }}">{{ partial "page-title.html" . }}</a>{{ end -}}
+        {{- end -}}
+      {{- end }}
+      {{- with .GetTerms "tags" }}
+        · {{ range $i, $t := . }}{{ if $i }}, {{ end }}<a href="{{ $t.RelPermalink }}">{{ $t.LinkTitle }}</a>{{ end }}
+      {{- end }}
+    </p>
+    {{- end }}
+  </header>
+
+  {{ $body | safeHTML }}
+
+  {{- if eq .Section "posts" }}
+  <footer>
+    <p><a href="{{ .Site.Home.RelPermalink }}">← Back to all posts</a></p>
+  </footer>
+  {{- end }}
+</article>
+{{- end -}}

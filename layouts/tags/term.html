@@ -1,0 +1,18 @@
+{{/*
+  One tag's posts (/tags/<tag>/): paginated blog list, newest first.
+  Posts come from every category — tags are cross-cutting, separate from folders.
+*/}}
+{{- define "main" -}}
+{{- $coll := sort .Pages "Date" "desc" -}}
+{{- $pager := .Paginate $coll -}}
+<h1>Posts tagged “{{ .Title }}”</h1>
+{{- with .Content }}{{ . }}{{ end -}}
+{{- if $pager.Pages -}}
+  {{- range $pager.Pages }}
+  {{ partial "post-card.html" . }}
+  {{- end -}}
+  {{ partial "pagination.html" $pager }}
+{{- else -}}
+  <p>No posts carry this tag.</p>
+{{- end -}}
+{{- end -}}

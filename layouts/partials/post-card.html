@@ -1,0 +1,34 @@
+{{/*
+  One blog-list entry. Barrel.css design rule: stack, don't mix — a `.card`
+  contains <header>/<footer>, never bare text.
+  Shows: resolved title, summary, date, folder category link(s), tags.
+  Usage: {{ partial "post-card.html" . }}
+*/}}
+{{- $title := partial "page-title.html" . -}}
+{{- $summary := partial "page-summary.html" . -}}
+{{- $cat := partial "post-category.html" . -}}
+<article class="card paper">
+  <header>
+    <h2><a href="{{ .RelPermalink }}">{{ $title }}</a></h2>
+  </header>
+  {{- with $summary }}
+  <p>{{ . }}</p>
+  {{- end }}
+  <footer>
+    <p>
+      <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "January 2, 2006" }}</time>
+      {{- if $cat }}
+        {{- $top := index (split $cat "/") 0 -}}
+        {{- $sec := site.GetPage (printf "/posts/%s" $top) -}}
+        · <a href="{{ if $sec }}{{ $sec.RelPermalink }}{{ else }}{{ printf "/posts/%s/" $top }}{{ end }}">{{ if $sec }}{{ partial "page-title.html" $sec }}{{ else }}{{ humanize $top }}{{ end }}</a>
+        {{- if ne $cat $top }}
+          {{- $sub := site.GetPage (printf "/posts/%s" $cat) -}}
+          {{- with $sub }} / <a href="{{ .RelPermalink }}">{{ partial "page-title.html" . }}</a>{{ end -}}
+        {{- end -}}
+      {{- end }}
+      {{- with .GetTerms "tags" }}
+        · {{ range $i, $t := . }}{{ if $i }}, {{ end }}<a href="{{ $t.RelPermalink }}">{{ $t.LinkTitle }}</a>{{ end }}
+      {{- end }}
+    </p>
+  </footer>
+</article>

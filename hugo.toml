@@ -1,0 +1,90 @@
+# BarrelBlog — Hugo config
+#
+# Front matter is OPTIONAL for posts and top pages. Everything falls back:
+#   title       -> front matter `title`, else first `# Heading`, else humanized filename
+#   date/lastmod-> front matter, else last git commit touching the file (:git),
+#                  else file modification time (:fileModTime)
+# Categories are FOLDERS under content/posts/ (see README). The only taxonomy
+# is `tags`, set via optional front matter.
+
+baseURL = "https://example.github.io/BarrelBlog/"
+title = "BarrelBlog"
+description = "A Hugo blog template styled with Barrel.css. Drop in plain GitHub-flavored Markdown — no front matter required."
+
+# Dates drive blog ordering (most recent first). :git needs a git checkout;
+# GitHub Actions uses fetch-depth: 0 so history is available in CI.
+enableGitInfo = true
+
+# Posts per page on Home, /posts/, category pages, and tag pages.
+# Hugo 0.123 top-level key (must stay before any [table]; [pagination] is 0.128+).
+paginate = 5
+
+[frontmatter]
+  date = ["date", ":git", ":fileModTime"]
+  lastmod = ["lastmod", ":git", ":fileModTime"]
+  publishDate = ["publishDate", ":git", ":fileModTime", "date"]
+
+# Categories come from folders (content/posts/<category>/), NOT taxonomies.
+# Tags are the separate, optional taxonomy.
+[taxonomies]
+  tag = "tags"
+
+# RSS is useful for a blog; keep the rest focused on HTML.
+[outputs]
+  home = ["html", "rss"]
+  section = ["html", "rss"]
+  taxonomy = ["html"]
+  term = ["html", "rss"]
+  page = ["html"]
+
+
+# Plain GitHub-flavored Markdown via Goldmark.
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.extensions]
+      definitionList = true
+      footnote = true
+      linkify = true
+      strikethrough = true
+      table = true
+      taskList = true
+      typographer = false
+    [markup.goldmark.parser]
+      autoHeadingID = true
+      [markup.goldmark.parser.attribute]
+        block = true
+        title = true
+    [markup.goldmark.renderer]
+      hardWraps = false
+      # Raw HTML in Markdown posts is NOT rendered (safer for a plain-Markdown blog).
+      unsafe = false
+
+[params]
+  # Barrel.css theme file under node_modules/barrel.css/dist/themes/.
+  # Ships with: basic, nord, lair, forest, blast, show_black, 98,
+  # plus subfolder themes (steam/, scrapbook/, fugit/, frutiger/, banderole/).
+  # Example: "nord.min.css", "steam/steam.min.css"
+  barrelTheme = "nord.min.css"
+  # Show "Edited <date>" on post pages when lastmod differs from date.
+  showLastMod = true
+
+# Barrel.css comes from npm (package.json). These mounts publish its built CSS
+# into static/css/ so `npm ci && hugo` is the entire build — no copy scripts.
+# The theme's relative asset URLs (fonts/images) resolve because the whole
+# themes/ tree is mounted next to barrel.min.css.
+[module]
+  [[module.mounts]]
+    source = "content"
+    target = "content"
+  [[module.mounts]]
+    source = "node_modules/barrel.css/dist/barrel.min.css"
+    target = "static/css/barrel.min.css"
+  [[module.mounts]]
+    source = "node_modules/barrel.css/dist/themes"
+    target = "static/css/themes"
+  [[module.mounts]]
+    source = "layouts"
+    target = "layouts"
+  [[module.mounts]]
+    source = "archetypes"
+    target = "archetypes"

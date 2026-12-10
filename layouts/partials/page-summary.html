@@ -1,0 +1,27 @@
+{{/*
+  Summary text for a blog card. First match wins:
+    1. front-matter `description`
+    2. first <p> paragraph in the rendered body
+    3. Hugo's auto .Summary
+  Usage: {{ partial "page-summary.html" . }}
+  Hugo 0.123 note: the global `strings.TrimSpace` function clashes with the
+  `strings` package namespace (`strings.TrimPrefix` pipeline form works, but
+  `strings.TrimSpace (printf ...)` resolves `strings` as a value). Use
+  findRE/replaceRE for trimming instead.
+*/}}
+{{- $summary := printf "%v" .Params.description -}}
+{{- if eq $summary "<nil>" }}{{ $summary = "" }}{{ end -}}
+{{- if not $summary -}}
+  {{- $firstp := "" -}}
+  {{- $pm := findRE "(?s)<p[^>]*>.*?</p>" .Content -}}
+  {{- range $pm -}}
+    {{- if not $firstp }}{{ $firstp = . }}{{ end -}}
+  {{- end -}}
+  {{- if $firstp -}}
+    {{- $summary = $firstp | plainify -}}
+  {{- else -}}
+    {{- $summary = .Summary | plainify -}}
+  {{- end -}}
+{{- end -}}
+{{- $trimmed := replaceRE "^\\s+|\\s+$" "" (printf "%s" $summary) -}}
+{{- return $trimmed -}}

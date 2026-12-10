@@ -1,0 +1,12 @@
+{{/*
+  Folder-driven category for a post, relative to content/posts/.
+  Returns "guides/deep-dive", "guides", or "" for root posts (content/posts/).
+  The top-level segment is the toolbar category; deeper segments are subfolders
+  that still belong to the top-level category.
+  Usage: {{ partial "post-category.html" . }}
+*/}}
+{{- $rel := "" -}}
+{{- with .File -}}
+  {{- $rel = .Dir | strings.TrimPrefix "posts/" | strings.TrimSuffix "/" -}}
+{{- end -}}
+{{- return $rel -}}

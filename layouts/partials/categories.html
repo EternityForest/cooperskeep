@@ -1,0 +1,36 @@
+{{/*
+  All top-level categories (folders directly under content/posts/), sorted A-Z.
+  A category exists when a post lives in that folder (at any depth), or when the
+  folder has its own _index.md section page. Returns maps: label, url, path.
+  Usage: {{ partial "categories.html" . }}
+*/}}
+{{- $all := where .Site.RegularPages "Section" "posts" -}}
+{{- $dirs := slice -}}
+{{- range $all -}}
+  {{- $rel := .File.Dir | strings.TrimPrefix "posts/" | strings.TrimSuffix "/" -}}
+  {{- if $rel -}}
+    {{- $top := index (split $rel "/") 0 -}}
+    {{- if not (in $dirs $top) }}{{ $dirs = $dirs | append $top }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $postsSection := .Site.GetPage "posts" -}}
+{{- with $postsSection -}}
+  {{- range .Sections -}}
+    {{- $top := .File.Dir | strings.TrimPrefix "posts/" | strings.TrimSuffix "/" -}}
+    {{- if $top }}{{ if not (in $dirs $top) }}{{ $dirs = $dirs | append $top }}{{ end }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $cats := slice -}}
+{{- range $dirs -}}
+  {{- $dir := . -}}
+  {{- $url := printf "/posts/%s/" $dir -}}
+  {{- $label := humanize $dir -}}
+  {{- $sec := site.GetPage (printf "/posts/%s" $dir) -}}
+  {{- if $sec -}}
+    {{- $url = $sec.RelPermalink -}}
+    {{- $label = partial "page-title.html" $sec -}}
+  {{- end -}}
+  {{- $cats = $cats | append (dict "label" $label "url" $url "path" $dir) -}}
+{{- end -}}
+{{- $cats = sort $cats "label" -}}
+{{- return $cats -}}
