@@ -5,7 +5,8 @@
   "description": "BarrelBlog — a Hugo blog template styled with Barrel.css",
   "scripts": {
     "serve": "hugo server -D",
-    "build": "hugo --minify"
+    "build": "hugo --minify",
+    "convert": "node scripts/dokuwiki-to-markdown.mjs"
   },
   "dependencies": {
     "barrel.css": "1.0.1"
