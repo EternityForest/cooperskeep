@@ -8,7 +8,7 @@
 # is `tags`, set via optional front matter.
 
 baseURL = "https://example.github.io/BarrelBlog/"
-title = "BarrelBlog"
+title = "Cooper's Keep"
 description = "A Hugo blog template styled with Barrel.css. Drop in plain GitHub-flavored Markdown — no front matter required."
 
 # Dates drive blog ordering (most recent first). :git needs a git checkout;
@@ -64,7 +64,7 @@ paginate = 5
   # Ships with: basic, nord, lair, forest, blast, show_black, 98,
   # plus subfolder themes (steam/, scrapbook/, fugit/, frutiger/, banderole/).
   # Example: "nord.min.css", "steam/steam.min.css"
-  barrelTheme = "nord.min.css"
+  barrelTheme = "scrapbook/scrapbook_green.min.css"
   # Show "Edited <date>" on post pages when lastmod differs from date.
   showLastMod = true
 

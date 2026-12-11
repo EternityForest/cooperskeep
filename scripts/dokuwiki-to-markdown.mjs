@@ -11,18 +11,20 @@ Options:
   --dry-run          Report what would be converted without writing
   --remove-source    Delete each .txt after its .md is successfully written
   --force            Overwrite existing .md files
+  --no-index-stubs   Do not create missing _index.md category stubs
   -h, --help         Show this help
 `);
 }
 
 function parseArgs(argv) {
-  const opts = { root: "content", dryRun: false, removeSource: false, force: false };
+  const opts = { root: "content", dryRun: false, removeSource: false, force: false, indexStubs: true };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--root") opts.root = argv[++i];
     else if (arg === "--dry-run") opts.dryRun = true;
     else if (arg === "--remove-source") opts.removeSource = true;
     else if (arg === "--force") opts.force = true;
+    else if (arg === "--no-index-stubs") opts.indexStubs = false;
     else if (arg === "-h" || arg === "--help") {
       usage();
       process.exit(0);
@@ -31,6 +33,11 @@ function parseArgs(argv) {
     }
   }
   return opts;
+}
+
+function humanizeName(name) {
+  const spaced = name.replace(/[-_]+/g, " ").trim();
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
 function* walkTxt(dir) {
@@ -210,9 +217,12 @@ function main() {
 
   let converted = 0;
   let skipped = 0;
+  let indexStubs = 0;
+  const outputDirs = new Set();
 
   for (const txtPath of walkTxt(root)) {
     const mdPath = txtPath.replace(/\.txt$/i, ".md");
+    outputDirs.add(path.dirname(mdPath));
     if (fs.existsSync(mdPath) && !opts.force) {
       console.warn(`skip (exists): ${path.relative(process.cwd(), mdPath)}`);
       skipped++;
@@ -241,7 +251,29 @@ function main() {
     converted++;
   }
 
-  console.log(`${opts.dryRun ? "Would convert" : "Converted"} ${converted} file(s); skipped ${skipped}.`);
+  // Hugo only creates a section page for a folder that has an _index.md.
+  if (opts.indexStubs) {
+    for (const dir of [...outputDirs].sort()) {
+      if (path.resolve(dir) === root) continue;
+      const indexPath = path.join(dir, "_index.md");
+      if (fs.existsSync(indexPath)) continue;
+
+      const title = humanizeName(path.basename(dir));
+      if (opts.dryRun) {
+        console.log(`would create index stub: ${path.relative(process.cwd(), indexPath)}`);
+      } else {
+        fs.writeFileSync(indexPath, `# ${title}\n`, "utf8");
+        console.log(`created index stub: ${path.relative(process.cwd(), indexPath)}`);
+      }
+      indexStubs++;
+    }
+  }
+
+  const verb = opts.dryRun ? "Would convert" : "Converted";
+  const createdVerb = opts.dryRun ? "would create" : "created";
+  console.log(
+    `${verb} ${converted} file(s); skipped ${skipped}; ${createdVerb} ${indexStubs} index stub(s).`,
+  );
 }
 
 main();
